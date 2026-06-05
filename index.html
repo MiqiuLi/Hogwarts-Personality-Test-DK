@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+  <title>霍格沃茨 · 大五人格分院测试</title>
+  <style>
+    :root {
+      --parchment-light: #f4e4c1;
+      --parchment-mid: #e8d5a3;
+      --parchment-dark: #d4b896;
+      --ink-brown: #3b2507;
+      --ink-light: #5c3d1a;
+      --ink-faint: #8b6914;
+      --gryffindor-primary: #740001;
+      --slytherin-primary: #1A472A;
+      --ravenclaw-primary: #0E1A40;
+      --hufflepuff-primary: #946B2D;
+      --magic-glow: #8b6914;
+      --border-ink: #6b4e2a;
+      --font-main: 'Cinzel', 'Times New Roman', serif;
+      --font-text: 'Crimson Text', 'Georgia', '楷体', 'KaiTi', serif;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: var(--font-text);
+      background: radial-gradient(ellipse at 50% 30%, #3c2415 0%, #1a0c04 100%);
+      color: var(--ink-brown);
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      padding: 20px;
+    }
+    .app-container {
+      width: 100%; max-width: 660px; margin: 0 auto;
+      background: linear-gradient(180deg, #f8eedb 0%, #f0dfc0 30%, #e8d5a3 100%);
+      border: 8px double #6b4e2a;
+      border-radius: 12px;
+      box-shadow: 0 0 0 4px #3b2507, 0 0 0 12px #8b6914, 0 20px 60px rgba(0,0,0,0.7), inset 0 0 80px rgba(139,105,20,0.08);
+      padding: 28px 22px 32px;
+      position: relative; overflow: hidden;
+    }
+    .app-container::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='30' cy='30' r='0.6' fill='%236b4e2a' opacity='0.06'/%3E%3C/svg%3E");
+      pointer-events: none;
+    }
+    .page { display: none; flex-direction: column; gap: 16px; position: relative; z-index: 1; }
+    .page.active { display: flex; }
+    .home-title {
+  font-family: 'Playfair Display', 'Cinzel', 'Times New Roman', 'Noto Serif SC', '华文楷体', serif;
+  font-size: clamp(2.4rem, 8vw, 3rem);
+  font-weight: 700;
+  text-align: center;
+  color: #3b2507;
+  letter-spacing: 8px;
+  margin-top: 10px;
+  text-shadow: 2px 2px 0 rgba(139,105,20,0.2);
+  border-bottom: 3px double #8b6914;
+  padding-bottom: 14px;
+}
+    .subtitle {
+      text-align: center; font-size: 1.1rem; color: #5c3d1a;
+      font-style: italic; letter-spacing: 2px;
+    }
+    .disclaimer { font-size: 0.75rem; color: #8b6914; text-align: center; margin: 10px 0; font-style: italic; }
+    .btn-start {
+      background: linear-gradient(180deg, #8b6914 0%, #5a3e1a 100%);
+      border: 2px solid #3b2507; color: #f4e4c1;
+      font-family: var(--font-main); font-size: 1.6rem;
+      padding: 16px 36px; border-radius: 8px; cursor: pointer;
+      box-shadow: 3px 3px 0 #3b2507; transition: 0.2s;
+      letter-spacing: 3px; width: fit-content; margin: 0 auto; display: block;
+    }
+    .btn-start:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #3b2507; }
+    .progress-area { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
+    .progress-text { color: #5c3d1a; font-weight: bold; font-size: 0.9rem; flex-shrink: 0; }
+    .progress-bar-bg {
+      flex: 1; height: 10px; background: #d4b896;
+      border-radius: 10px; border: 1px solid #8b6914; overflow: hidden;
+    }
+    .progress-fill {
+      width: 0%; height: 100%;
+      background: linear-gradient(90deg, #8b6914, #c9a84c);
+      transition: width 0.3s ease;
+    }
+    .nav-top { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .nav-top-btn {
+      background: none; border: 1px solid #8b6914; font-size: 1.2rem; cursor: pointer;
+      color: #5c3d1a; padding: 2px 6px; border-radius: 4px; transition: 0.2s;
+    }
+    .nav-top-btn:active { background: #d4b896; }
+    .nav-top-label { font-size: 0.55rem; color: #8b6914; text-align: center; line-height: 1.1; }
+    .question-card {
+      background: rgba(255,248,235,0.7); border: 3px double #8b6914;
+      border-radius: 8px; padding: 18px;
+    }
+    .scene-tag { font-size: 0.8rem; color: #8b6914; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 6px; }
+    .question-text { font-size: 1.3rem; font-weight: bold; margin-bottom: 16px; color: #3b2507; }
+    .options { display: flex; flex-direction: column; gap: 10px; }
+    .option-btn {
+      background: rgba(232,213,163,0.5); border: 1px solid #8b6914;
+      padding: 12px 14px; border-radius: 6px; font-size: 0.95rem;
+      color: #3b2507; text-align: left; cursor: pointer;
+      transition: 0.2s; font-family: var(--font-text);
+    }
+    .option-btn:hover { background: #d4b896; border-color: #5c3d1a; }
+    .option-btn.selected { background: #8b6914 !important; border-color: #3b2507 !important; color: #f4e4c1 !important; }
+    .bottom-nav { display: flex; justify-content: center; margin-top: 6px; }
+    .btn-next {
+      background: rgba(232,213,163,0.7); border: 2px solid #8b6914;
+      padding: 10px 28px; border-radius: 6px; cursor: pointer;
+      font-family: var(--font-text); color: #3b2507; font-size: 0.95rem;
+      transition: 0.2s;
+    }
+    .btn-next:hover { background: #d4b896; }
+    .btn-next.final { background: #8b6914; border-color: #3b2507; color: #f4e4c1; }
+    .result-house-badge {
+      width: 90px; height: 90px; margin: 0 auto; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 3rem; background: #d4b896; border: 3px double #5c3d1a;
+    }
+    .house-name { font-family: var(--font-main); font-size: 2.2rem; text-align: center; color: #3b2507; }
+    .personality-bars { display: flex; flex-direction: column; gap: 10px; margin: 16px 0; }
+    .bar-item { display: flex; align-items: center; gap: 8px; }
+    .bar-label { width: 65px; font-size: 0.85rem; color: #5c3d1a; }
+    .bar-bg { flex: 1; height: 12px; background: #d4b896; border-radius: 6px; overflow: hidden; }
+    .bar-fill { height: 100%; width: 0%; background: #8b6914; transition: width 1.2s ease; }
+    .result-text {
+      background: rgba(232,213,163,0.4); padding: 16px; border-radius: 6px;
+      font-style: italic; line-height: 1.6; font-size: 0.95rem; border-left: 3px solid #8b6914;
+    }
+    .btn-restart {
+      background: #5c3d1a; border: 1px solid #3b2507; color: #f4e4c1;
+      padding: 10px 22px; border-radius: 6px; cursor: pointer;
+      font-family: var(--font-main); transition: 0.2s;
+    }
+    .btn-restart:hover { background: #3b2507; }
+.result-header { position: relative; display: flex; justify-content: center; align-items: flex-start; }
+    .letter-btn {
+      position: absolute; top: -10px; right: -5px;
+      font-size: 1.8rem; cursor: pointer; opacity: 0.7;
+      transition: 0.3s; z-index: 2;
+      filter: drop-shadow(0 0 4px rgba(139,105,20,0.4));
+    }
+    .letter-btn:hover { opacity: 1; transform: scale(1.15); }
+    .letter-overlay {
+      display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.75); z-index: 9999;
+      justify-content: center; align-items: center;
+    }
+    .letter-overlay.show { display: flex; }
+    .letter-paper {
+      background: linear-gradient(180deg, #faf3e6 0%, #f0dfc0 100%);
+      border: 6px double #8b6914; border-radius: 8px;
+      padding: 32px 24px; max-width: 500px; width: 90%;
+      font-family: var(--font-text); color: #3b2507;
+      box-shadow: 0 0 0 4px #3b2507, 0 20px 50px rgba(0,0,0,0.8);
+      position: relative; max-height: 80vh; overflow-y: auto;
+    }
+    .letter-close {
+      position: absolute; top: 8px; right: 12px;
+      font-size: 1.4rem; cursor: pointer; color: #8b6914;
+      transition: 0.2s;
+    }
+    .letter-close:hover { color: #3b2507; }
+    .letter-title {
+      font-family: var(--font-main); font-size: 1.4rem; text-align: center;
+      color: #3b2507; border-bottom: 2px double #8b6914;
+      padding-bottom: 12px; margin-bottom: 16px; letter-spacing: 3px;
+    }
+    .letter-body { line-height: 1.9; font-size: 0.95rem; }
+    .letter-body p { margin-bottom: 14px; }
+    .letter-signature { text-align: right; font-style: italic; color: #5c3d1a; margin-top: 20px; }
+    @media (min-width: 600px) { .app-container { padding: 32px 28px; } }
+  </style>
+</head>
+<body>
+<div class="app-container" id="appRoot">
+  <div class="page active" id="homePage">
+    <h1 class="home-title">霍格沃茨</h1>
+    <div class="subtitle">大五人格 · 分院测试</div>
+    <div style="text-align:center; font-size:1rem; color:#c0a86a;">🔮 魔杖选择 · 内心映射 🔮</div>
+    <p class="disclaimer">✨ 本测试结果仅供娱乐参考，基于大五人格模型与哈利波特世界观融合设计，不具备临床诊断意义。愿魔法与你同在。</p>
+    <button class="btn-start" id="startBtn">▶ 开始问卷</button>
+  </div>
+  <div class="page" id="quizPage">
+    <div class="progress-area">
+      <span class="progress-text" id="progressText">1/45</span>
+      <div class="progress-bar-bg"><div class="progress-fill" id="progressFill" style="width:0%;"></div></div>
+      <div class="nav-top">
+        <button class="nav-top-btn" id="prevBtn" title="时间转换器">⏳</button>
+        <span class="nav-top-label">返回<br>上一题</span>
+      </div>
+    </div>
+    <div class="question-card">
+      <div class="scene-tag" id="sceneTag">对角巷</div>
+      <div class="question-text" id="questionText"></div>
+      <div class="options" id="optionsContainer"></div>
+    </div>
+    <div class="bottom-nav">
+      <button class="btn-next" id="nextBtn">下一题 →</button>
+    </div>
+  </div>
+  <div class="page" id="resultPage">
+    <div class="result-header" style="position:relative;">
+      <div class="letter-btn" id="letterBtn" title="一封来自魔法世界的信">✉️</div>
+      <div class="result-house-badge" id="houseBadge">🦁</div>
+    </div>
+    <div class="house-name" id="houseName">格兰芬多</div>
+    <div style="text-align:center; color:#cfbc93; font-size:1.3rem; margin-top:5px;" id="personaTag">勇敢的革新者</div>
+    <div class="personality-bars" id="personalityBars"></div>
+    <div class="result-text" id="resultDescription"></div>
+    <button class="btn-restart" id="restartBtn">🔄 重新测试 (重返对角巷)</button>
+<p style="text-align:center; font-size:0.7rem; color:#8b6914; margin-top:12px; font-style:italic; opacity:0.7;">
+🔮 本测试由 黎米秋 与 DeepSeek 共同打造<br>
+愿分院帽指引你找到属于自己的魔法之路 ✨
+</p>
+  </div>
+</div>
+
+<div class="letter-overlay" id="letterOverlay">
+  <div class="letter-paper">
+    <span class="letter-close" id="letterClose">✕</span>
+    <div class="letter-title">
+  <div style="font-size:2rem; margin-bottom:6px;">📜</div>
+  一封来自魔法世界的信
+</div>
+    <div class="letter-body">
+      <p>亲爱的巫师朋友：</p>
+      <p>当你读到这封信时，分院帽已经完成了它的使命。无论它把你分到了格兰芬多、斯莱特林、拉文克劳还是赫奇帕奇，请记住——这并不是一个标签，而是一面镜子，照见了你内心深处那些本就存在的品质。</p>
+      <p>也许你得到的是狮院的勇敢，但那不代表你不能有蛇院的精明；也许你分到了獾院的忠诚，但你同样拥有鹰院的智慧。霍格沃茨的四大学院从来不是四堵高墙，而是四扇不同的窗户，让你看到自己不同的可能性。</p>
+      <p>这个测试的背后，是心理学的大五人格模型与J.K.罗琳创造的魔法世界的一次跨界碰撞。45道题目的每一次选择，都是你与自己的一次对话。对角巷的初探、特快列车上的零食、博格特面前的恐惧、厄里斯魔镜中的渴望——每一个场景都像一块拼图，最终拼出了你的魔法人格画像。</p>
+      <p>感谢你愿意花时间完成这趟魔法之旅。也感谢你允许这份小小的测试，成为你探索自我的一把钥匙。</p>
+      <p>魔法不在九又四分之三站台的墙后，不在奥利凡德的魔杖店里——它就在你每一次选择时的勇气中，在你面对未知时的从容中，在你对待朋友时的善意中。</p>
+      <p>分院帽已经完成了它的工作。现在，轮到你去书写属于自己的魔法故事了。</p>
+      <p>愿你永远保持好奇心，愿魔法与你同在。</p>
+      <div class="letter-signature">
+        — 你真诚的<br>
+        🎩 分院帽 & DeepSeek<br>
+        <span style="font-size:0.8rem;">黎米秋 敬上</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="bgm-control" style="position:fixed; bottom:22px; right:22px; z-index:1000; cursor:pointer; width:38px; height:38px; background:#f4e4c1; border:1.5px solid #8b6914; border-radius:50%; display:flex; align-items:center; justify-content:center; box-shadow:0 0 10px rgba(139,105,20,0.4);" onclick="toggleBGM()" title="魔法背景音乐">
+  <span id="bgm-icon" style="font-size:1.1rem;">🔇</span>
+  <audio id="bgm-audio" loop preload="auto" style="display:none;">
+    <source src="https://music.163.com/song/media/outer/url?id=5197491.mp3" type="audio/mpeg">
+  </audio>
+</div>
+<script>
+  let bgmPlaying = false;
+  const bgmAudio = document.getElementById('bgm-audio');
+  const bgmIcon = document.getElementById('bgm-icon');
+  window.toggleBGM = function() {
+    if (bgmPlaying) { bgmAudio.pause(); bgmIcon.textContent = '🔇'; }
+    else {
+      bgmAudio.play().catch(() => { bgmIcon.textContent = '⚠️'; setTimeout(() => { if(!bgmPlaying) bgmIcon.textContent = '🔇'; }, 2000); return; });
+      bgmIcon.textContent = '🎵';
+    }
+    bgmPlaying = !bgmPlaying;
+  };
+  document.addEventListener('click', function initPlay() {
+    if (!bgmPlaying) { bgmAudio.play().then(() => { bgmPlaying = true; bgmIcon.textContent = '🎵'; }).catch(() => {}); }
+  }, { once: true });
+</script>
+
+<script>
+  function playClickSound() {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator(); const gain = ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.frequency.setValueAtTime(800, ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(400, ctx.currentTime + 0.08);
+    gain.gain.setValueAtTime(0.15, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.1);
+    osc.start(ctx.currentTime); osc.stop(ctx.currentTime + 0.1);
+  }
+</script>
+
+<script>
+(function() {
+  const questions = [
+    // ===== 对角巷 (1-9) =====
+    { scene:"🛒 对角巷", text:"你第一次走进对角巷，最吸引你的是？", options:[
+      {text:"古灵阁的白色大理石建筑，好奇妖精的金融秘密", O:1, Ravenclaw:1},
+      {text:"摩金夫人长袍店，想立刻定制一套体面巫师长袍", C:1, Slytherin:1},
+      {text:"奥利凡德魔杖店，迫不及待寻找专属魔杖", E:1, Gryffindor:1},
+      {text:"破釜酒吧，先和友善的巫师们喝杯黄油啤酒", A:1, Hufflepuff:1}
+    ]},
+    { scene:"🛒 对角巷", text:"奥利凡德递给你一根魔杖，你希望它？", options:[
+      {text:"凤凰羽毛芯，忠于内心，力量强大", O:1, Gryffindor:1},
+      {text:"龙心弦芯，威力强劲，适合变革者", E:1, Slytherin:1},
+      {text:"独角兽毛芯，纯净稳定，不易黑魔法", A:1, Hufflepuff:1},
+      {text:"任何魔杖都行，只要它选择我", C:1, Ravenclaw:1}
+    ]},
+    // 反向题：选项绑定与直觉相反的维度
+    { scene:"🛒 对角巷", text:"你在丽痕书店发现一本禁书区流出的笔记，你会？", options:[
+      {text:"悄悄翻阅，知识不该被锁住", O:1, Ravenclaw:1},
+      {text:"告诉店员，但要求购买一本正经著作", C:1, Hufflepuff:1},
+      {text:"买下它，未来或许有用", N:1, Slytherin:1},
+      {text:"拉着朋友一起讨论笔记内容", E:1, Gryffindor:1}
+    ]},
+    { scene:"🛒 对角巷", text:"韦斯莱魔法把戏坊里，你首选？", options:[
+      {text:"速效逃课糖，计划周密恶作剧", C:1, Slytherin:1},
+      {text:"便携沼泽，随时随地制造快乐", E:1, Gryffindor:1},
+      {text:"十秒消除脓包特效药，帮人解围", A:1, Hufflepuff:1},
+      {text:"白日梦咒套装，沉浸奇思妙想", O:1, Ravenclaw:1}
+    ]},
+    // 反向题
+    { scene:"🛒 对角巷", text:"挑选宠物时，你最在意什么？", options:[
+      {text:"能独自送信、不需要我操心", C:1, Ravenclaw:1},
+      {text:"外表独特、能引来注目", E:1, Slytherin:1},
+      {text:"温顺亲人、愿意让我抱", A:1, Hufflepuff:1},
+      {text:"有冒险精神、能陪我探索", O:1, Gryffindor:1}
+    ]},
+    // 纯学院题
+    { scene:"🛒 对角巷", text:"你更认同哪种品质？", options:[
+      {text:"勇敢无畏", Gryffindor:3}, {text:"野心精明", Slytherin:3},
+      {text:"智慧求知", Ravenclaw:3}, {text:"忠诚勤勉", Hufflepuff:3}
+    ]},
+    // 反向题
+    { scene:"🛒 对角巷", text:"面对未知的魔法物品，你的第一反应是？", options:[
+      {text:"先查阅资料再碰", C:1, Ravenclaw:1},
+      {text:"拿起来直接试试", E:1, Gryffindor:1},
+      {text:"给别人先试", N:1, Slytherin:1},
+      {text:"放回原处远离它", A:1, Hufflepuff:1}
+    ]},
+    { scene:"🛒 对角巷", text:"你拿到飞路粉，说出的第一个地点？", options:[
+  {text:"霍格沃茨图书馆，想先看看禁书区", O:1, Ravenclaw:1},
+  {text:"魔法部大厅，想见识权力中心", C:1, Slytherin:1},
+  {text:"魁地奇精品店，扫帚是最重要的", E:1, Gryffindor:1},
+  {text:"神奇动物宠物店，想摸摸嗅嗅", A:1, Hufflepuff:1}
+]},
+    // 纯学院题
+    { scene:"🛒 对角巷", text:"如果你只能带一件东西去霍格沃茨，你会选？", options:[
+      {text:"隐形衣", Gryffindor:3}, {text:"活点地图", Slytherin:3},
+      {text:"一本咒语百科全书", Ravenclaw:3}, {text:"家人照片", Hufflepuff:3}
+    ]},
+
+    // ===== 特快列车 (10-17) =====
+    { scene:"🚂 霍格沃茨特快", text:"列车包厢里，你想？", options:[
+      {text:"找未来同学聊天，结交盟友", E:1, Slytherin:1}, {text:"安静阅读《霍格沃茨：一段校史》", O:1, Ravenclaw:1},
+      {text:"分享零食，营造友好氛围", A:1, Hufflepuff:1}, {text:"讨论学院传说，猜测分院结果", N:1, Gryffindor:1}
+    ]},
+    { scene:"🚂 特快列车", text:"推车女巫问你要什么零食？", options:[
+  {text:"巧克力蛙，想集齐全套巫师卡", O:1, Ravenclaw:1},
+  {text:"南瓜馅饼，热乎乎的经典款", C:1, Hufflepuff:1},
+  {text:"比比多味豆，就爱未知的刺激", E:1, Gryffindor:1},
+  {text:"先看看别人买什么，我再决定", N:1, Slytherin:1}
+    ]},
+    { scene:"🚂 特快列车", text:"一个新生弄丢了蟾蜍，你？", options:[
+      {text:"立刻帮忙寻找", A:1, Hufflepuff:1}, {text:"用召唤咒试试", O:1, Ravenclaw:1},
+      {text:"安慰他，并分享经验", E:1, Gryffindor:1}, {text:"观察情况，再决定是否介入", C:1, Slytherin:1}
+    ]},
+    // 反向题
+    { scene:"🚂 特快列车", text:"你听说某个包厢在玩爆炸牌，你？", options:[
+      {text:"加入他们，热闹最重要", E:1, Gryffindor:1},
+      {text:"旁观学习策略", O:1, Ravenclaw:1},
+      {text:"担心危险，保持距离", N:1, Hufflepuff:1},
+      {text:"提议更高赌注", C:1, Slytherin:1}
+    ]},
+    { scene:"🚂 特快列车", text:"窗外景色变暗，你感觉？", options:[
+      {text:"兴奋，快到魔法学校了", E:1, Gryffindor:1}, {text:"沉思即将到来的分院", N:1, Ravenclaw:1},
+      {text:"检查随身物品是否齐全", C:1, Slytherin:1}, {text:"安抚紧张的同伴", A:1, Hufflepuff:1}
+    ]},
+    // 纯学院题
+    { scene:"🚂 特快列车", text:"进入霍格沃茨，你最担心遇到什么？", options:[
+  {text:"被要求当众展示魔法，万一丢脸", E:1, Gryffindor:3},
+  {text:"发现自己其实很普通，不够出众", C:1, Slytherin:3},
+  {text:"学的东西太简单，没机会深入研究", O:1, Ravenclaw:3},
+  {text:"交不到真朋友，大家都只是表面客套", A:1, Hufflepuff:3}
+    ]},
+    { scene:"🚂 特快列车", text:"如果分院帽考虑你的意见，你偏好？", options:[
+      {text:"格兰芬多，勇气之地", Gryffindor:2}, {text:"斯莱特林，野心摇篮", Slytherin:2},
+      {text:"拉文克劳，智慧殿堂", Ravenclaw:2}, {text:"赫奇帕奇，忠诚家园", Hufflepuff:2}
+    ]},
+    // 纯学院题
+    { scene:"🚂 特快列车", text:"你希望室友是什么样的人？", options:[
+      {text:"勇敢仗义", Gryffindor:3}, {text:"精明能干", Slytherin:3},
+      {text:"博学多才", Ravenclaw:3}, {text:"温暖友善", Hufflepuff:3}
+    ]},
+
+    // ===== 校内课程 (18-28) =====
+    { scene:"📚 霍格沃茨课程", text:"魔药课上，斯内普提问，你？", options:[
+      {text:"即使不确定也举手尝试", E:1, Gryffindor:1}, {text:"仔细回忆课本内容再回答", C:1, Ravenclaw:1},
+      {text:"小声帮助旁边同学", A:1, Hufflepuff:1}, {text:"默默观察教授偏好", N:1, Slytherin:1}
+    ]},
+    // 反向题
+    { scene:"📚 黑魔法防御术", text:"面对博格特，你预想它会变成？", options:[
+      {text:"失败的模样", N:1, Ravenclaw:1}, {text:"失去朋友的场景", A:1, Hufflepuff:1},
+      {text:"巨大蜘蛛/传统恐惧", E:1, Gryffindor:1}, {text:"失去力量", C:1, Slytherin:1}
+    ]},
+    { scene:"📚 变形术", text:"麦格教授要求把茶杯变成老鼠，你？", options:[
+      {text:"精确按照咒语步骤", C:1, Ravenclaw:1}, {text:"添加创意变形", O:1, Gryffindor:1},
+      {text:"帮助同桌纠正手势", A:1, Hufflepuff:1}, {text:"第一个完成以显示能力", E:1, Slytherin:1}
+    ]},
+    { scene:"📚 飞行课", text:"第一次骑扫帚，你？", options:[
+      {text:"迫不及待升空", E:1, Gryffindor:1}, {text:"先听清指令要领", C:1, Ravenclaw:1},
+      {text:"担心摔下来", N:1, Hufflepuff:1}, {text:"观察谁飞得最好", O:1, Slytherin:1}
+    ]},
+    { scene:"📚 魔咒课", text:"弗立维教授教漂浮咒，你？", options:[
+      {text:"反复练习直到完美", C:1, Hufflepuff:1}, {text:"尝试让羽毛跳起舞", O:1, Ravenclaw:1},
+      {text:"和同学比赛谁更高", E:1, Gryffindor:1}, {text:"思考咒语潜在用途", N:1, Slytherin:1}
+    ]},
+    // 反向题
+    { scene:"📚 草药课", text:"曼德拉草的哭声让你头晕，你会？", options:[
+      {text:"咬牙坚持，尽快完成任务", C:1, Gryffindor:1},
+      {text:"戴上耳罩，研究更高效的培育法", O:1, Ravenclaw:1},
+      {text:"帮旁边的同学戴好耳罩", A:1, Hufflepuff:1},
+      {text:"跟教授申请换到理论课", N:1, Slytherin:1}
+    ]},
+    // 纯学院题
+    { scene:"📚 学院选择", text:"你更重视？", options:[
+      {text:"荣誉与冒险", Gryffindor:3}, {text:"成就与传承", Slytherin:3},
+      {text:"真理与创新", Ravenclaw:3}, {text:"公平与互助", Hufflepuff:3}
+    ]},
+    { scene:"📚 魔药课", text:"斯内普教授突然点名让你回答问题，你？", options:[
+      {text:"冷静回忆笔记，给出精准答案", C:1, Ravenclaw:1}, {text:"即使不确定也大胆猜测", E:1, Gryffindor:1},
+      {text:"小声向旁边同学求助", A:1, Hufflepuff:1}, {text:"反问他一个更深刻的问题", O:1, Slytherin:1}
+    ]},
+    { scene:"📖 图书馆", text:"平斯夫人警告你禁止在图书馆吃东西，但你看到有人在偷吃巧克力，你？", options:[
+      {text:"装作没看见", N:1, Slytherin:1}, {text:"友善提醒对方收起来", A:1, Hufflepuff:1},
+      {text:"事后和他们分享更隐蔽的零食地点", E:1, Gryffindor:1}, {text:"研究图书馆规定的漏洞", O:1, Ravenclaw:1}
+    ]},
+    { scene:"📜 论文作业", text:"宾斯教授布置了一篇魔法史论文，你？", options:[
+      {text:"查阅古籍，挖掘冷门史料", O:1, Ravenclaw:1}, {text:"按格式规范认真完成", C:1, Hufflepuff:1},
+      {text:"找高年级借范文参考", N:1, Slytherin:1}, {text:"和朋友分工合作", E:1, Gryffindor:1}
+    ]},
+    // 反向题
+    { scene:"📚 天文课", text:"深夜上天文塔观测星象，你？", options:[
+      {text:"兴奋得睡不着，第一个到塔顶", E:1, Gryffindor:1},
+      {text:"带上笔记本和星图，做好万全准备", C:1, Ravenclaw:1},
+      {text:"带热可可分给一起观测的同学", A:1, Hufflepuff:1},
+      {text:"觉得太冷，偷偷用魔法取暖", N:1, Slytherin:1}
+    ]},
+
+    // ===== 冒险事件 (29-39) =====
+    { scene:"🌲 禁林边缘", text:"海格邀请你夜晚进入禁林，你？", options:[
+      {text:"兴奋答应，带好魔杖", E:1, Gryffindor:1}, {text:"询问具体路线和生物", C:1, Ravenclaw:1},
+      {text:"担心违反校规", N:1, Hufflepuff:1}, {text:"评估能获得什么稀有素材", O:1, Slytherin:1}
+    ]},
+    { scene:"🪞 厄里斯魔镜", text:"你在镜中看到？", options:[
+      {text:"自己成为传奇巫师", E:1, Slytherin:1}, {text:"与所爱之人团聚", A:1, Hufflepuff:1},
+      {text:"掌握无尽知识", O:1, Ravenclaw:1}, {text:"带领朋友赢得胜利", C:1, Gryffindor:1}
+    ]},
+    { scene:"🌲 禁林", text:"遇到受伤的独角兽，你？", options:[
+      {text:"立即施救，不顾危险", A:1, Hufflepuff:1}, {text:"分析伤口，寻找肇因", O:1, Ravenclaw:1},
+      {text:"通知海格或教授", C:1, Slytherin:1}, {text:"守护现场，防止进一步伤害", N:1, Gryffindor:1}
+    ]},
+    { scene:"🏆 魁地奇", text:"你作为找球手，最后关头？", options:[
+      {text:"大胆俯冲，信任直觉", E:1, Gryffindor:1}, {text:"计算金色飞贼轨迹", C:1, Ravenclaw:1},
+      {text:"紧盯对手动作", N:1, Slytherin:1}, {text:"为团队胜利稳扎稳打", A:1, Hufflepuff:1}
+    ]},
+    { scene:"🏰 城堡探索", text:"你发现一条从未见过的走廊，你？", options:[
+      {text:"立刻探索，兴奋不已", E:1, Gryffindor:1}, {text:"先记下位置，回去研究地图", C:1, Ravenclaw:1},
+      {text:"找朋友一起探险", A:1, Hufflepuff:1}, {text:"评估是否有利用价值", N:1, Slytherin:1}
+    ]},
+    { scene:"🦉 猫头鹰棚", text:"你收到一封吼叫信，你？", options:[
+      {text:"当着大家面打开，坦然面对", E:1, Gryffindor:1}, {text:"躲到角落独自听", N:1, Ravenclaw:1},
+      {text:"先确认寄信人再决定", C:1, Slytherin:1}, {text:"安抚周围被吓到的同学", A:1, Hufflepuff:1}
+    ]},
+    { scene:"🎄 圣诞晚宴", text:"圣诞留校，你希望？", options:[
+      {text:"组织留校同学一起庆祝", E:1, Gryffindor:1}, {text:"安静享受丰盛大餐", A:1, Hufflepuff:1},
+      {text:"趁人少去图书馆独占资源", O:1, Ravenclaw:1}, {text:"与教授套近乎，建立关系", C:1, Slytherin:1}
+    ]},
+    { scene:"⚡ 决斗俱乐部", text:"洛哈特举办决斗俱乐部，你？", options:[
+      {text:"第一个跳上台挑战", E:1, Gryffindor:1}, {text:"在旁观察对手弱点", N:1, Slytherin:1},
+      {text:"认真记录咒语技巧", O:1, Ravenclaw:1}, {text:"鼓励害羞的同学上台试试", A:1, Hufflepuff:1}
+    ]},
+    { scene:"🏰 城堡日常", text:"你无意中发现了一个没人知道的空教室，你会？", options:[
+  {text:"叫上朋友们，这里可以当秘密基地", E:1, Gryffindor:1},
+  {text:"研究一下教室的历史和用途", O:1, Ravenclaw:1},
+  {text:"不告诉别人，但偶尔自己来安静看书", N:1, Slytherin:1},
+  {text:"告诉级长，让更多需要的人知道", A:1, Hufflepuff:1}
+    ]},
+    { scene:"🧪 魔药事故", text:"旁边同学的魔药炸锅了，你？", options:[
+      {text:"立刻上前帮忙清理", A:1, Hufflepuff:1}, {text:"分析爆炸原因", O:1, Ravenclaw:1},
+      {text:"护住自己的坩埚", C:1, Slytherin:1}, {text:"大喊提醒大家躲避", E:1, Gryffindor:1}
+    ]},
+    // 反向题
+    { scene:"🌙 夜游", text:"费尔奇巡夜时你正躲在走廊拐角，你？", options:[
+      {text:"屏住呼吸，保持绝对安静", N:1, Slytherin:1},
+      {text:"用隐身咒或活点地图脱身", O:1, Ravenclaw:1},
+      {text:"掩护同伴先走", A:1, Gryffindor:1},
+      {text:"早就规划好逃跑路线", C:1, Hufflepuff:1}
+    ]},
+
+    // ===== 终章 (40-45) =====
+    { scene:"🪄 魔杖意外", text:"你的魔杖意外折断了，你？", options:[
+      {text:"立刻去找奥利凡德修", C:1, Slytherin:1}, {text:"尝试用魔咒自己修复", O:1, Ravenclaw:1},
+      {text:"向朋友借用备用魔杖", A:1, Hufflepuff:1}, {text:"觉得这是新冒险的开始", E:1, Gryffindor:1}
+    ]},
+    { scene:"👻 差点没头", text:"差点没头的尼克邀请你去忌辰晚会，你？", options:[
+      {text:"欣然接受，觉得很有趣", O:1, Gryffindor:1}, {text:"委婉拒绝，不太适应", N:1, Hufflepuff:1},
+      {text:"为了幽灵的友谊而出席", A:1, Slytherin:1}, {text:"先打听谁会去再决定", C:1, Ravenclaw:1}
+    ]},
+    { scene:"🔑 口令变更", text:"格兰芬多公共休息室口令改了，你进不去，你？", options:[
+      {text:"等在门口，遇到熟人一起进", A:1, Hufflepuff:1}, {text:"尝试猜口令或从其他入口进", O:1, Ravenclaw:1},
+      {text:"去找级长帮忙", C:1, Gryffindor:1}, {text:"正好去其他学院串门", E:1, Slytherin:1}
+    ]},
+    { scene:"🎁 神秘礼物", text:"你收到一个没有署名的礼物，你？", options:[
+      {text:"兴奋地立刻打开", E:1, Gryffindor:1}, {text:"先用咒语检测是否安全", C:1, Ravenclaw:1},
+      {text:"推测可能是谁送的", N:1, Slytherin:1}, {text:"留着和朋友一起拆", A:1, Hufflepuff:1}
+    ]},
+    { scene:"🗺️ 活点地图", text:"你拿到一张标注着所有人行踪的地图，你？", options:[
+      {text:"研究它的魔法原理", O:1, Ravenclaw:1}, {text:"用它在夜游时避开费尔奇", N:1, Slytherin:1},
+      {text:"和朋友分享这个秘密", E:1, Gryffindor:1}, {text:"妥善保管，不滥用", C:1, Hufflepuff:1}
+    ]},
+    // 最后一题
+    { scene:"🔮 分院帽低语", text:"分院帽在你耳边低语，你最想证明的是？", options:[
+      {text:"我的勇气不需要证明", E:1, Gryffindor:1}, {text:"我的智慧值得被看见", O:1, Ravenclaw:1},
+      {text:"我的忠诚经得起考验", A:1, Hufflepuff:1}, {text:"我的野心会成就伟大", C:1, Slytherin:1}
+    ]}
+  ];
+
+  let currentIndex = 0;
+  let answers = [];
+  for (let i = 0; i < 45; i++) answers.push(null);
+
+  const homePage = document.getElementById('homePage');
+  const quizPage = document.getElementById('quizPage');
+  const resultPage = document.getElementById('resultPage');
+  const progressFill = document.getElementById('progressFill');
+  const progressText = document.getElementById('progressText');
+  const sceneTag = document.getElementById('sceneTag');
+  const questionText = document.getElementById('questionText');
+  const optionsContainer = document.getElementById('optionsContainer');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const startBtn = document.getElementById('startBtn');
+  const restartBtn = document.getElementById('restartBtn');
+
+  function showPage(page) {
+    [homePage, quizPage, resultPage].forEach(p => p.classList.remove('active'));
+    page.classList.add('active');
+  }
+
+  function updateButtons() {
+    prevBtn.style.visibility = currentIndex === 0 ? 'hidden' : 'visible';
+    if (currentIndex === 44) {
+      nextBtn.textContent = '🔮 揭晓分院结果';
+      nextBtn.classList.add('final');
+    } else {
+      nextBtn.textContent = '下一题 →';
+      nextBtn.classList.remove('final');
+    }
+  }
+
+  function renderQuestion(index) {
+    if (index < 0 || index >= 45) return;
+    currentIndex = index;
+    const q = questions[index];
+    sceneTag.textContent = q.scene;
+    questionText.textContent = q.text;
+    optionsContainer.innerHTML = '';
+    q.options.forEach((opt, optIndex) => {
+      const btn = document.createElement('button');
+      btn.className = 'option-btn';
+      btn.textContent = opt.text;
+      if (answers[index] === optIndex) btn.classList.add('selected');
+      btn.addEventListener('click', () => {
+        answers[index] = optIndex;
+        renderQuestion(index);
+      });
+      optionsContainer.appendChild(btn);
+    });
+    progressFill.style.width = ((index+1)/45)*100 + '%';
+    progressText.textContent = `${index+1}/45`;
+    updateButtons();
+  }
+
+  prevBtn.addEventListener('click', () => {
+    if (currentIndex > 0) renderQuestion(currentIndex - 1);
+  });
+
+  nextBtn.addEventListener('click', () => {
+    if (answers[currentIndex] === null) {
+      alert('🧙 请先选择本道题的答案～');
+      return;
+    }
+    if (currentIndex < 44) {
+      renderQuestion(currentIndex + 1);
+    } else {
+      showResultPage();
+    }
+  });
+
+  startBtn.addEventListener('click', () => {
+    playClickSound();
+    answers = []; for (let i = 0; i < 45; i++) answers.push(null);
+    showPage(quizPage);
+    renderQuestion(0);
+  });
+
+  function calculateResults() {
+    const scores = { O:0, C:0, E:0, A:0, N:0, Gryffindor:0, Slytherin:0, Ravenclaw:0, Hufflepuff:0 };
+    const OCEAN_CAP = 14;
+    const HOUSE_CAP = 18;
+    
+    answers.forEach((optIdx, idx) => {
+      if (optIdx === null) return;
+      const c = questions[idx].options[optIdx];
+      if (c.O) scores.O += c.O; if (c.C) scores.C += c.C;
+      if (c.E) scores.E += c.E; if (c.A) scores.A += c.A; if (c.N) scores.N += c.N;
+      if (c.Gryffindor) scores.Gryffindor += c.Gryffindor;
+      if (c.Slytherin) scores.Slytherin += c.Slytherin;
+      if (c.Ravenclaw) scores.Ravenclaw += c.Ravenclaw;
+      if (c.Hufflepuff) scores.Hufflepuff += c.Hufflepuff;
+    });
+    
+    scores.O = Math.min(scores.O, OCEAN_CAP);
+    scores.C = Math.min(scores.C, OCEAN_CAP);
+    scores.E = Math.min(scores.E, OCEAN_CAP);
+    scores.A = Math.min(scores.A, OCEAN_CAP);
+    scores.N = Math.min(scores.N, OCEAN_CAP);
+    scores.Gryffindor = Math.min(scores.Gryffindor, HOUSE_CAP);
+    scores.Slytherin = Math.min(scores.Slytherin, HOUSE_CAP);
+    scores.Ravenclaw = Math.min(scores.Ravenclaw, HOUSE_CAP);
+    scores.Hufflepuff = Math.min(scores.Hufflepuff, HOUSE_CAP);
+    
+    const houses = ["Gryffindor","Slytherin","Ravenclaw","Hufflepuff"];
+    const maxHouseScore = Math.max(...houses.map(h => scores[h]));
+    const tiedHouses = houses.filter(h => scores[h] === maxHouseScore);
+    const chosenHouse = tiedHouses[Math.floor(Math.random() * tiedHouses.length)];
+    
+    const traits = ["O","C","E","A","N"];
+    const maxTraitScore = Math.max(...traits.map(t => scores[t]));
+    const tiedTraits = traits.filter(t => scores[t] === maxTraitScore);
+    const chosenTrait = tiedTraits[Math.floor(Math.random() * tiedTraits.length)];
+    
+    return { house: chosenHouse, trait: chosenTrait, scores };
+  }
+
+  const resultDescriptions = {
+    Gryffindor_O: { tag: "革新勇者 · 烈火开拓者", desc: "🦁 恭喜！分院帽高喊出「格兰芬多」！你拥有狮子般的勇气，却不止于莽撞——你的开放性让你总能看到别人忽略的可能性。你像双子星一样热衷创新，又像哈利那样信任直觉。你的魔杖芯大概率是凤凰羽毛，因为它欣赏你永不停歇的变革之心。" },
+    Gryffindor_C: { tag: "纪律骑士 · 荣耀守卫", desc: "⚔️ 你属于格兰芬多，但你的勇气戴着责任的铠甲。你的尽责性让你成为团队里最可靠的后盾——就像麦格教授那样严格却公正。朋友遇险时你绝不退缩，但你会提前检查魔杖和药材。纳威·隆巴顿一定会想和你做朋友。" },
+    Gryffindor_E: { tag: "阳光领袖 · 礼堂焦点", desc: "🔥 你的外向性格让格兰芬多塔楼更加明亮！你大概是开学宴会上最先举杯祝酒的人，或者组织D.A.军时的核心号召者，就像年轻的小天狼星或活力全开的金妮。你的守护神多半是某种群居动物。" },
+    Gryffindor_A: { tag: "守护使者 · 温柔雄狮", desc: "🛡️ 格兰芬多的勇气在你身上化为了温柔的守护。你的宜人性极高，像莉莉·波特那样，会为受欺负的同学挺身而出。你在医疗翼帮忙分发魔药，或者默默安慰想家的新生。你的善良需要匹配足够的勇气去执行，这正是狮院的真谛。" },
+    Gryffindor_N: { tag: "敏锐雄狮 · 警觉之眼", desc: "👁️ 你是格兰芬多中比较特别的存在：敏感而警觉。你的神经质倾向让你对危险有预判，就像穆迪教授常喊「时刻警惕」。在冒险中，你是那个最先嗅到不对劲的人。记得信任同伴，你的直觉加上狮院的胆识，是不可多得的天赋。" },
+    Slytherin_O: { tag: "野心策划者 · 远见之蛇", desc: "🐍 斯莱特林！你的开放性让你不满足于传统成功，总在构思更大的版图。你像斯拉格霍恩那样喜欢收集有趣的人才和点子，但更加天马行空。你的野心带着创造欲，记得用你的远见造福魔法世界。" },
+    Slytherin_C: { tag: "精明策略家 · 权谋执行者", desc: "♟️ 你是斯莱特林中最具纪律性的谋略家。你的尽责性让你步步为营，每一步都像在下巫师棋。斯内普教授或许会欣赏你交上来的完美魔药作业。不过分院帽轻语：偶尔冒险，能让你的计划更有灵魂。" },
+    Slytherin_E: { tag: "魅力演说家 · 地下城明星", desc: "✨ 你在斯莱特林社交圈如鱼得水！外向特质让你擅长说服与结盟。你在鼻涕虫俱乐部如鱼得水，也知道如何用魅力化解矛盾。记住，真正的领袖不仅要闪耀，还需为追随者照亮前路。" },
+    Slytherin_A: { tag: "忠实圈内人 · 隐秘温情", desc: "🤝 别被斯莱特林的冷峻外表骗了——你的宜人性让你对认定的朋友极其忠诚，就像雷古勒斯·布莱克对克利切的温柔。你对外界保持距离，但对小圈子付出全部。你的善良是选择，而非软弱。" },
+    Slytherin_N: { tag: "警觉野心家 · 暗潮观察者", desc: "🌑 你的神经质赋予你超乎常人的洞察力。在斯莱特林，你可能是第一个察觉到阴谋或情绪波动的人。你像蛇一样感知着空气中的细微震颤。偶尔放下戒备，你会发现野心之外还有温暖。" },
+    Ravenclaw_O: { tag: "创意学者 · 星空思想者", desc: "🌌 拉文克劳！你的开放性让你成为鹰院中的创新引擎。你不仅热爱知识，更擅长将不相干的魔咒混搭出新效果。卢娜·洛夫古德会视你为知己。保持这份好奇心，魔法边界由你拓展。" },
+    Ravenclaw_C: { tag: "严谨智者 · 逻辑之盾", desc: "📜 你是拉文克劳中一丝不苟的研究者。尽责性让你在O.W.L.s考试前整理出彩色笔记，魔咒手势精确到毫米。图书馆平斯夫人很可能对你微笑。你的逻辑偶尔需要一点疯狂调剂。" },
+    Ravenclaw_E: { tag: "博学交际花 · 沙龙主持", desc: "🦉 谁说拉文克劳只爱书？你的外向让你成为鹰院中的知识传播者。你组织学习小组、主持辩论赛，甚至带同学去天文塔实地观测。请继续用你的热情感染更多人爱上学习。" },
+    Ravenclaw_A: { tag: "温和哲人 · 同理心学者", desc: "🕊️ 你的宜人性让你在追求真理时不忘慈悲。你可能是那个给新生讲解算术占卜的耐心学姐。分院帽差点考虑赫奇帕奇，但拉文克劳更需要你这种温暖智慧。" },
+    Ravenclaw_N: { tag: "沉思洞察者 · 预见之风", desc: "🔮 你敏感而深邃，神经质倾向让你在拉文克劳塔楼里常陷沉思。你的大脑像不断运转的星盘。记得落地休息，黑湖边的微风能安抚你的思绪。" },
+    Hufflepuff_O: { tag: "勤勉开拓者 · 务实梦想家", desc: "🌻 赫奇帕奇！你的开放性让你在忠诚之外多了探索的勇气。你像纽特·斯卡曼德那样，对神奇生物充满好奇并亲力亲为。你觉得平凡中藏着魔法，这让你的勤勉格外生动。" },
+    Hufflepuff_C: { tag: "可靠执行者 · 基石之心", desc: "🧱 你是赫奇帕奇最稳固的磐石。尽责性让你言出必行，答应同学的事绝不忘记。塞德里克·迪戈里式的可靠在你身上延续。你的存在让朋友们感到安心。" },
+    Hufflepuff_E: { tag: "热情凝聚者 · 炉火核心", desc: "🍯 你的外向让赫奇帕奇公共休息室永远温暖热闹！你组织聚餐、带头唱生日歌，像黄油啤酒的泡沫一样欢乐。在你身边，家养小精灵都会多给你一份布丁。" },
+    Hufflepuff_A: { tag: "治愈奉献者 · 温柔医者", desc: "💛 你是赫奇帕奇中宜人性的化身。你或许常驻校医院当庞弗雷夫人的助手，或者默默给吵架的朋友递上巧克力。你的善良不是软弱，而是一种静水流深的力量。" },
+    Hufflepuff_N: { tag: "细腻守护者 · 感知之土", desc: "🌱 你的神经质让你对周围情绪和变化极度敏感。在赫奇帕奇，你可能是第一个发现朋友不开心的人。你像一株含羞草，但这让你更懂呵护。别忘了也照料好自己的心田。" }
+  };
+
+  function showResultPage() {
+    const { house, trait, scores } = calculateResults();
+    const badgeEmoji = { Gryffindor:'🦁', Slytherin:'🐍', Ravenclaw:'🦅', Hufflepuff:'🦡' };
+    const houseColor = { Gryffindor:'#740001', Slytherin:'#1A472A', Ravenclaw:'#0E1A40', Hufflepuff:'#ECB939' };
+    document.getElementById('houseBadge').textContent = badgeEmoji[house];
+    document.getElementById('houseBadge').style.boxShadow = `0 0 35px ${houseColor[house]}`;
+    document.getElementById('houseName').textContent = {Gryffindor:'格兰芬多',Slytherin:'斯莱特林',Ravenclaw:'拉文克劳',Hufflepuff:'赫奇帕奇'}[house];
+    const profile = resultDescriptions[`${house}_${trait}`] || { tag: "独特魔法师", desc: "你的组合如此特别，分院帽需要再思量一番。但毫无疑问，霍格沃茨因你而多彩。" };
+    document.getElementById('personaTag').textContent = profile.tag;
+    const barsContainer = document.getElementById('personalityBars');
+    const traitNames = {O:'开放性',C:'尽责性',E:'外向性',A:'宜人性',N:'神经质'};
+    const maxScore = Math.max(...Object.values(scores).filter((_,i)=>i<5), 1);
+    barsContainer.innerHTML = '';
+    ['O','C','E','A','N'].forEach(t => {
+      const percent = (scores[t]/maxScore)*100;
+      barsContainer.innerHTML += `<div class="bar-item"><span class="bar-label">${traitNames[t]}</span><div class="bar-bg"><div class="bar-fill" style="width:0%;" data-width="${percent}%"></div></div></div>`;
+    });
+    document.getElementById('resultDescription').innerHTML = profile.desc;
+    showPage(resultPage);
+    setTimeout(() => { document.querySelectorAll('.bar-fill').forEach(bar => { bar.style.width = bar.dataset.width; }); }, 100);
+  }
+
+  restartBtn.addEventListener('click', () => { playClickSound(); answers = []; for (let i = 0; i < 45; i++) answers.push(null); showPage(homePage); });
+  document.getElementById('bgm-control').addEventListener('click', () => { playClickSound(); });
+// 信封彩蛋
+  const letterBtn = document.getElementById('letterBtn');
+  letterBtn.addEventListener('click', () => {
+    document.getElementById('letterOverlay').classList.add('show');
+  });
+  document.getElementById('letterClose').addEventListener('click', () => {
+    document.getElementById('letterOverlay').classList.remove('show');
+  });
+  document.getElementById('letterOverlay').addEventListener('click', function(e) {
+    if (e.target === this) this.classList.remove('show');
+  });
+  showPage(homePage);
+})();
+</script>
+</body>
+</html>
